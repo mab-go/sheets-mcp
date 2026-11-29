@@ -15,6 +15,8 @@ GOLANGCI_LINT_VERSION ?= v2.11.3
 GOIMPORTS_VERSION ?= v0.38.0
 # Pinned gocyclo (github.com/fzipp/gocyclo); bump for `make cyclo` reproducibility.
 GOCYCLO_VERSION ?= v0.6.0
+# Model whose tokenizer `make tokens` and `make tokens:compare` count with.
+TOKEN_MODEL ?= claude-opus-5-5
 
 # golangci-lint must be built with Go >= go.mod; auto follows deps' older go version, so pin to module Go.
 GO_MOD_VERSION := $(shell grep -E '^go ' go.mod | head -1 | awk '{print $$2}')
@@ -39,7 +41,7 @@ OPEN ?= $(shell command -v xdg-open 2>/dev/null || echo "open")
         mod\:tidy mod\:verify \
         clean clean\:cache clean\:all \
         versions \
-        tokens
+        tokens tokens\:compare
 
 #------------------------------------------------------------------------------
 # Help
@@ -172,13 +174,16 @@ tokens: ## Count tool definition tokens via Anthropic count_tokens API (requires
 		| tail -1 \
 		| jq '.result.tools | map({name: .name, description: .description, input_schema: .inputSchema})'); \
 	BODY=$$(jq -n --argjson tools "$$TOOLS" \
-		'{model: "claude-sonnet-4-6", tools: $$tools, messages: [{role: "user", content: "hi"}]}'); \
+		--arg model "$(TOKEN_MODEL)" '{model: $$model, tools: $$tools, messages: [{role: "user", content: "hi"}]}'); \
 	RESULT=$$(curl -s https://api.anthropic.com/v1/messages/count_tokens \
 		-H "x-api-key: $$ANTHROPIC_API_KEY" \
 		-H "anthropic-version: 2023-06-01" \
 		-H "content-type: application/json" \
 		-d "$$BODY"); \
 	echo "$$RESULT" | jq -r 'if .input_tokens then "Tool definition tokens: \(.input_tokens)" else "API error: \(.error.message)" | error end'
+
+tokens\:compare: ## Compare TOON vs JSON response tokens on synthetic sheets via Anthropic count_tokens API (requires ANTHROPIC_API_KEY)
+	@go run ./internal/tools/tokencompare -model "$(TOKEN_MODEL)"
 
 versions: ## Show Go and required tool versions
 	@echo "Go: $$(go version)"
