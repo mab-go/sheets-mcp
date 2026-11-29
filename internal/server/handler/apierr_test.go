@@ -1,11 +1,16 @@
 package handler
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
+
+	"github.com/mab-go/sheets-mcp/internal/auth"
+	"github.com/mab-go/sheets-mcp/internal/sheets"
 
 	"github.com/mark3labs/mcp-go/mcp"
 	"golang.org/x/oauth2"
@@ -111,6 +116,65 @@ func TestMapAPIError_OAuthRetrieveError(t *testing.T) {
 	}
 	text := textContentString(t, res)
 	if !strings.Contains(text, "sheets-mcp auth") {
+		t.Errorf("expected auth hint: %q", text)
+	}
+}
+
+// TestMapAPIError_TokenError checks token failures, as the HTTP client wraps
+// them, become tool errors that tell the user to re-authenticate.
+func TestMapAPIError_TokenError(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name     string
+		cause    error
+		wantSubs []string
+	}{
+		{"no stored token", errors.New("no stored token"),
+			[]string{"no stored token", "sheets-mcp auth", "restart"}},
+		{"refresh token rejected", &oauth2.RetrieveError{ErrorCode: "invalid_grant"},
+			[]string{"expired or was revoked", "sheets-mcp auth", "restart"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			err := &url.Error{Op: "Get", URL: "https://sheets.googleapis.com/", Err: &sheets.TokenError{Err: tc.cause}}
+			res, ok := mapAPIError(err)
+			if !ok || res == nil {
+				t.Fatalf("expected mapped tool error, got ok=%v", ok)
+			}
+			text := textContentString(t, res)
+			for _, sub := range tc.wantSubs {
+				if !strings.Contains(text, sub) {
+					t.Errorf("tool error %q missing %q", text, sub)
+				}
+			}
+		})
+	}
+}
+
+// TestSheetsGet_NoToken checks that a server started without a token answers a
+// tool call with an auth tool error, not a protocol error, and without
+// contacting Google (the token source fails before any request is sent).
+func TestSheetsGet_NoToken(t *testing.T) {
+	t.Parallel()
+
+	cfg := &auth.Config{ClientID: "id", ClientSecret: "secret"}
+	client, err := sheets.NewClient(cfg, nil)
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	h := NewSheetsHandler(client, cfg)
+
+	req := mcp.CallToolRequest{}
+	req.Params.Arguments = map[string]any{"spreadsheet_id": "abc123", "sheet": "Sheet1"}
+	res, err := h.SheetsGet(context.Background(), req)
+	if err != nil {
+		t.Fatalf("expected tool error, got protocol error: %v", err)
+	}
+	if res == nil || !res.IsError {
+		t.Fatalf("expected IsError result, got %+v", res)
+	}
+	if text := textContentString(t, res); !strings.Contains(text, "sheets-mcp auth") {
 		t.Errorf("expected auth hint: %q", text)
 	}
 }

@@ -275,7 +275,7 @@ is valid.
 ### "No stored token found"
 
 You haven't run `sheets-mcp auth` yet, or the token file was deleted. Run
-`sheets-mcp auth` to authenticate.
+`sheets-mcp auth` to authenticate, then restart your MCP client.
 
 ### "Authentication timed out"
 
@@ -298,8 +298,9 @@ handles this automatically.
 ### Token expired after 7 days of inactivity
 
 Apps in Testing mode have refresh tokens that expire after 7 days. Run
-`sheets-mcp auth` again to re-authenticate. During active use, tokens refresh
-automatically.
+`sheets-mcp auth` again to re-authenticate, then restart your MCP client (the
+running server reads the token only at startup). During active use, tokens
+refresh automatically.
 
 ### "insufficient_scope" or permission errors
 

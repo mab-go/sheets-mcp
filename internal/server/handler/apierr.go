@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/mab-go/sheets-mcp/internal/sheets"
+
 	"github.com/mark3labs/mcp-go/mcp"
 	"golang.org/x/oauth2"
 	"google.golang.org/api/googleapi"
@@ -36,15 +38,25 @@ func mapAPIError(err error) (*mcp.CallToolResult, bool) {
 		return mcp.NewToolResultError(retrieveErrorUserMessage(re)), true
 	}
 
+	var te *sheets.TokenError
+	if errors.As(err, &te) {
+		return mcp.NewToolResultError(fmt.Sprintf(
+			"could not get a Google access token (%s). %s",
+			truncateRunes(oneLine(te.Err.Error()), maxAPIErrorDetail), reauthHint,
+		)), true
+	}
+
 	return nil, false
 }
+
+// reauthHint tells the user how to recover from an authentication failure. The
+// running server reads the stored token only at startup, so it must restart.
+const reauthHint = "Run 'sheets-mcp auth' in a terminal to sign in again, then restart the MCP server."
 
 func mapGoogleAPIError(g *googleapi.Error) (*mcp.CallToolResult, bool) {
 	switch g.Code {
 	case http.StatusUnauthorized:
-		return mcp.NewToolResultError(
-			"authentication failed or access token expired. Run 'sheets-mcp auth' to re-authenticate.",
-		), true
+		return mcp.NewToolResultError("authentication failed or access token expired. " + reauthHint), true
 	case http.StatusForbidden:
 		return mcp.NewToolResultError(
 			"access denied (403). Share the spreadsheet with the Google account used for sheets-mcp, or check that the Sheets and Drive APIs are enabled for your GCP project.",
@@ -103,12 +115,12 @@ func truncateRunes(s string, limit int) string {
 
 func retrieveErrorUserMessage(re *oauth2.RetrieveError) string {
 	if re == nil {
-		return "OAuth token error. Run 'sheets-mcp auth' to re-authenticate."
+		return "OAuth token error. " + reauthHint
 	}
 	switch re.ErrorCode {
 	case "invalid_grant", "invalid_client":
-		return "authentication failed or token was revoked. Run 'sheets-mcp auth' to re-authenticate."
+		return "Google sign-in expired or was revoked. " + reauthHint
 	default:
-		return "OAuth token refresh failed. Run 'sheets-mcp auth' to re-authenticate."
+		return "OAuth token refresh failed. " + reauthHint
 	}
 }
