@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"os/exec"
+	"runtime"
 	"strings"
 	"time"
 
@@ -53,7 +54,7 @@ func OAuthConfig(cfg *Config, redirectURL string) *oauth2.Config {
 // RunOAuthFlow performs the full browser-based OAuth consent flow:
 //  1. Binds a local HTTP server on localhost:0 (OS-assigned port)
 //  2. Builds the Google consent URL with the actual port in the redirect URI
-//  3. Opens the system browser via xdg-open
+//  3. Opens the system browser (xdg-open; rundll32 on Windows)
 //  4. Waits for the callback with a 2-minute timeout
 //  5. Exchanges the authorization code for tokens
 //  6. Saves the tokens to disk
@@ -227,7 +228,18 @@ func RevokeToken(tok *oauth2.Token) error {
 
 // openBrowser opens the given URL in the default system browser.
 func openBrowser(url string) error {
-	return exec.Command("xdg-open", url).Start()
+	name, args := browserCommand(runtime.GOOS, url)
+	return exec.Command(name, args...).Start()
+}
+
+// browserCommand returns the command that opens url in the default browser on
+// goos. On Windows it uses rundll32 rather than "cmd /c start", which would
+// treat the & separators in the consent URL as command separators.
+func browserCommand(goos, url string) (name string, args []string) {
+	if goos == "windows" {
+		return "rundll32", []string{"url.dll,FileProtocolHandler", url}
+	}
+	return "xdg-open", []string{url}
 }
 
 // randomState generates a random hex string for OAuth state parameter.

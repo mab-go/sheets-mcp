@@ -50,7 +50,8 @@ columns you need.
 ## Requirements
 
 - Go (current stable)
-- Linux with `xdg-open` (developed and tested on Ubuntu)
+- Linux with `xdg-open` (developed and tested on Ubuntu). Windows builds are
+  also published but untested; see [Windows (untested)](#windows-untested).
 - A Google account (a personal Gmail account works; Google Workspace is not
   required)
 - An MCP-compatible client (e.g., Claude Desktop, Claude Code)
@@ -72,7 +73,8 @@ make build
 ```
 
 > **Note:** Pre-built binaries for Linux and Windows are attached to each
-> tagged [GitHub Release](https://github.com/mab-go/sheets-mcp/releases).
+> tagged [GitHub Release](https://github.com/mab-go/sheets-mcp/releases). The
+> Windows build is untested; see [Windows (untested)](#windows-untested).
 
 ---
 
@@ -141,6 +143,17 @@ Restart Claude Desktop. sheets-mcp will appear in the tools list.
 ```bash
 claude mcp add --scope user sheets -- /home/YOUR_USERNAME/go/bin/sheets-mcp serve
 ```
+
+### Windows (untested)
+
+Windows builds are published but have not been tested. The steps above apply,
+with two differences:
+
+- The config file goes in `%APPDATA%\sheets-mcp\config.json`, not
+  `~/.config/sheets-mcp/`. `sheets-mcp auth` stores the token next to it.
+- Claude Desktop's config file is `%APPDATA%\Claude\claude_desktop_config.json`.
+  Set `command` to the full path of `sheets-mcp.exe`, with backslashes escaped
+  (for example, `"C:\\Users\\YOU\\sheets-mcp\\sheets-mcp.exe"`).
 
 ---
 
