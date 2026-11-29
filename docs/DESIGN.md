@@ -167,9 +167,8 @@ preview string when present).
 | `headers`        | boolean | No       | Overrides header auto-detection when present                                                                                           |
 
 **Response (TOON):** `spreadsheet_id`, `sheet`, `range` (resolved range from
-API), `headers_detected`, `row_count`, and tabular `rows` on every successful
-read. Empty ranges have zero data rows and an empty column list in the tabular
-block (no first row to infer columns).
+API), `headers_detected`, `row_count`, and `rows` on every successful read:
+a tabular block, or `rows: []` (TOON's empty array) when the range is empty.
 
 ---
 

@@ -18,9 +18,9 @@ import (
 // The metadata fields are emitted in the order provided. The rows field is
 // appended as a tabular array with the given headers.
 //
-// If headers is nil, no tabular section is emitted (metadata only). To emit a
-// rows key with zero columns and zero data rows (e.g. empty read or no lookup
-// matches), pass an empty slice []string{}, not nil.
+// If headers is nil, no tabular section is emitted (metadata only). To emit an
+// empty rows array, "rows: []" (e.g. empty read or no lookup matches), pass an
+// empty slice []string{}, not nil.
 func EncodeToolResponse(metadata []Field, headers []string, rows [][]any) (string, error) {
 	fields := make([]toonlib.Field, 0, len(metadata)+1)
 	for _, f := range metadata {

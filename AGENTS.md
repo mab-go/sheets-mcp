@@ -397,7 +397,7 @@ if err != nil {
 
 ### Empty results
 
-Not errors. `sheets_get` on an empty range returns valid TOON with a tabular `rows` block (`rows[0]:` with zero data rows and no column headers). `sheets_lookup` with no matches uses the same shape.
+Not errors. `sheets_get` on an empty range returns valid TOON with `rows: []` (TOON's empty array) in place of the tabular block. `sheets_lookup` with no matches uses the same shape.
 
 ---
 
