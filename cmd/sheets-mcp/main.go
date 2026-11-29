@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/mab-go/logging"
 	"github.com/mab-go/sheets-mcp/internal/auth"
-	"github.com/mab-go/sheets-mcp/internal/logging"
 	"github.com/mab-go/sheets-mcp/internal/server"
 	"github.com/mab-go/sheets-mcp/internal/version"
 
@@ -14,6 +14,8 @@ import (
 	"github.com/spf13/pflag"
 	"github.com/spf13/viper"
 )
+
+const eventCmdFail logging.Event = "cmd.fail" // Failed to execute root command
 
 var (
 	cmd = &cobra.Command{
@@ -143,6 +145,6 @@ func wordSepNormalizeFunc(_ *pflag.FlagSet, name string) pflag.NormalizedName {
 // main runs the root cobra command; on failure it logs a fatal error and exits.
 func main() {
 	if err := cmd.Execute(); err != nil {
-		logging.WithError(err).Fatal("Failed to execute root command")
+		logging.WithError(err).Fatal(eventCmdFail)
 	}
 }

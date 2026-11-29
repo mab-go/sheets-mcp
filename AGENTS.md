@@ -29,6 +29,7 @@ internal/
     server.go             — MCP server setup and tool registration
     tools.go              — tool definitions as package-level var declarations
     hooks.go              — MCP lifecycle hooks (before/after initialize)
+    events.go             — logging.Event constants for server lifecycle logs
     handler/
       handler.go          — SheetsHandler struct and shared utilities
                             (textResult, toonResult, errorResult, etc.)
@@ -52,7 +53,6 @@ internal/
     encode_test.go        — encoding tests
   version/
     version.go            — build metadata (Version, Commit, Date) via ldflags
-  logging/                — context-carried logging helpers; do not modify
 docs/
   DESIGN.md              — product/API design specification (authoritative)
   SETUP.md               — step-by-step GCP OAuth setup guide
@@ -306,19 +306,21 @@ Every handler accepting `spreadsheet_id` must: try the argument, fall back to `c
 
 ### Logging
 
-Do not modify `internal/logging/`. Use the context-carried logger:
+Use [`github.com/mab-go/logging`](https://github.com/mab-go/logging) through the context-carried logger. Identify each log line with an unexported `logging.Event` constant (entity.verb naming) declared in the package's `events.go`, not an ad-hoc message string:
 
 ```go
 log, _ := logging.FromContext(ctx)
-log.WithField("spreadsheet_id", id).Debug("Reading range")
+log.WithField("spreadsheet_id", id).Debug(eventRangeRead)
 ```
+
+The default level is INFO and output goes to stderr; never log to stdout, which carries the MCP stdio protocol.
 
 ### Dependencies
 
 ```
 github.com/mark3labs/mcp-go          — MCP protocol
 github.com/toon-format/toon-go       — TOON encoding
-github.com/sirupsen/logrus           — logging (via internal/logging)
+github.com/mab-go/logging            — logging (slog-based, context-carried)
 github.com/spf13/cobra               — CLI
 github.com/spf13/viper               — config
 golang.org/x/oauth2                  — OAuth2 flow
