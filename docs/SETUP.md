@@ -10,8 +10,11 @@ time: about 15 minutes.
 
 - Go installed (current stable version)
 - `sheets-mcp` binary built and available (via `make install` or `make build`)
-- A Google account (personal Gmail is fine — Google Workspace is not required)
-- Claude Desktop installed and working
+- A Google account (a personal Gmail account works; Google Workspace is not
+  required). With a Workspace account, your admin's settings may block
+  creating a Cloud project or authorizing unverified apps.
+- An MCP client installed and working (this guide uses Claude Desktop; the
+  README also shows Claude Code)
 
 ---
 
