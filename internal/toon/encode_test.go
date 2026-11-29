@@ -295,9 +295,9 @@ func TestEncodeToolResponse_EmptyHeadersEmptyRows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	// Tabular block with zero rows (zero columns); must not match bare "rows" in metadata keys.
-	if !strings.Contains(result, "rows[0]:") {
-		t.Fatalf("expected rows tabular header line rows[0]:, got:\n%s", result)
+	// No rows encode as TOON's empty array, on the last line after the metadata.
+	if !strings.HasSuffix(strings.TrimRight(result, "\n"), "\nrows: []") {
+		t.Fatalf("expected trailing line rows: [], got:\n%s", result)
 	}
 }
 
