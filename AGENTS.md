@@ -240,7 +240,7 @@ Define tools as package-level `var` declarations in `internal/server/tools.go`:
 ```go
 var toolSheetsGet = mcp.NewTool(
     "sheets_get",
-    mcp.WithDescription("Read data from a Google Sheets range. Returns rows as keyed objects if header row is detected, otherwise as arrays. Omit range to read the entire sheet."),
+    mcp.WithDescription("Read data from a Google Sheets range. Returns rows keyed by header names when a header row is detected, otherwise by column letters. Omit range to read the entire sheet."),
     mcp.WithString("spreadsheet_id", mcp.Description("Spreadsheet ID; uses default if omitted and configured")),
     mcp.WithString("sheet", mcp.Required(), mcp.Description("Sheet/tab name")),
     mcp.WithString("range", mcp.Description("A1 notation range; omit to read entire sheet")),
