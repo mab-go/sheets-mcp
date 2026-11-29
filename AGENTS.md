@@ -52,7 +52,10 @@ internal/
     encode.go             — TOON tabular encoding for tool responses
     encode_test.go        — encoding tests
   version/
-    version.go            — build metadata (Version, Commit, Date) via ldflags
+    version.go            — build metadata (Version, Commit, Date) via ldflags; values they
+                            leave unset come from Go's build info, so `go install …@vX.Y.Z`
+                            reports its version
+    version_test.go       — fillFromBuildInfo and ShortCommit tests
   tools/
     tokencompare/main.go  — dev tool behind `make tokens:compare` (TOON vs JSON token counts)
 docs/
