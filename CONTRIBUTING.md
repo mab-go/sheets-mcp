@@ -2,7 +2,7 @@
 
 ## Development setup
 
-**Prerequisites:** Go 1.26.1 or later.
+**Prerequisites:** Go 1.26.11 or later.
 
 Install project-local tools (golangci-lint and goimports into `./bin`):
 

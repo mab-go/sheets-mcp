@@ -1,6 +1,6 @@
 module github.com/mab-go/sheets-mcp
 
-go 1.26.1
+go 1.26.11
 
 require (
 	github.com/mab-go/logging v0.2.0
