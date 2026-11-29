@@ -51,15 +51,16 @@ columns you need.
 
 - Go (current stable)
 - Linux with `xdg-open` (developed and tested on Ubuntu)
-- A personal Google account (not Google Workspace)
-- Claude Desktop
+- A Google account (a personal Gmail account works; Google Workspace is not
+  required)
+- An MCP-compatible client (e.g., Claude Desktop, Claude Code)
 
 ---
 
 ## Installation
 
 ```bash
-go install github.com/mab-go/sheets-mcp@latest
+go install github.com/mab-go/sheets-mcp/cmd/sheets-mcp@latest
 ```
 
 Or build from source:
@@ -79,7 +80,8 @@ make build
 
 ### 1. Create a GCP project and OAuth credentials
 
-See **`docs/SETUP.md`** for a step-by-step walkthrough (~10 minutes, one-time).
+See **`docs/SETUP.md`** for a step-by-step walkthrough (about 15 minutes,
+one-time).
 
 The short version: create a GCP project, enable the Google Sheets and Drive
 APIs, create a Desktop OAuth client, and note your client ID and secret.
@@ -116,10 +118,10 @@ sheets-mcp auth
 This opens a browser window for Google's OAuth consent flow. After you approve,
 the token is stored at `~/.config/sheets-mcp/token.json`.
 
-### 4. Register with Claude Desktop
+### 4. Register with your MCP client
 
-Add to `claude_desktop_config.json` (typically at
-`~/.config/claude-desktop/claude_desktop_config.json`):
+**Claude Desktop:** Add to `claude_desktop_config.json` (on Linux, typically
+`~/.config/Claude/claude_desktop_config.json`):
 
 ```json
 {
@@ -134,12 +136,18 @@ Add to `claude_desktop_config.json` (typically at
 
 Restart Claude Desktop. sheets-mcp will appear in the tools list.
 
+**Claude Code:**
+
+```bash
+claude mcp add --scope user sheets -- /home/YOUR_USERNAME/go/bin/sheets-mcp serve
+```
+
 ---
 
 ## CLI Reference
 
 ```
-sheets-mcp serve          # Start MCP server (stdio) — used by Claude Desktop
+sheets-mcp serve          # Start MCP server (stdio) — used by MCP clients
 sheets-mcp auth           # Run OAuth flow
 sheets-mcp auth --status  # Check token state without triggering a flow
 sheets-mcp auth --revoke  # Revoke and delete stored token
