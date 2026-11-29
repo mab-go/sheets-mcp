@@ -12,6 +12,11 @@ A purpose-built MCP server for Google Sheets. Sheets MCP gives any
 MCP-compatible AI client conversational read/write access to your spreadsheets.
 Find sheets by name, read ranges, look up rows, append data, and update cells.
 
+> **Note:** sheets-mcp is an independent, unofficial project. It is not
+> affiliated with, endorsed by, or sponsored by Google LLC. Google Sheets and
+> Google Drive are trademarks of Google LLC, used here only to identify the
+> services this server works with.
+
 Responses use [TOON](https://github.com/toon-format/toon-go) (Token-Oriented
 Object Notation). Field names appear once per response rather than on every row,
 so a read takes 30–46% fewer tokens than the same rows as compact JSON objects
