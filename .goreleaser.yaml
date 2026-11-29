@@ -3,10 +3,16 @@ version: 2
 builds:
   - main: ./cmd/sheets-mcp
     binary: sheets-mcp
+    # Static binaries: the native amd64 runner build otherwise links glibc
+    # dynamically and won't start on older distros or Alpine.
+    env:
+      - CGO_ENABLED=0
+    # Stamp the same values as `make build` and the Docker image: the tag
+    # with its "v", and the build date as YYYY-MM-DD.
     ldflags:
-      - -X github.com/mab-go/sheets-mcp/internal/version.Version={{.Version}}
+      - -X github.com/mab-go/sheets-mcp/internal/version.Version={{.Tag}}
       - -X github.com/mab-go/sheets-mcp/internal/version.Commit={{.FullCommit}}
-      - -X github.com/mab-go/sheets-mcp/internal/version.Date={{.Date}}
+      - -X github.com/mab-go/sheets-mcp/internal/version.Date={{ time "2006-01-02" }}
     goos:
       - linux
       - windows
