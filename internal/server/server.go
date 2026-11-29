@@ -42,8 +42,10 @@ func newSheetsServer(ctx context.Context, h *handler.SheetsHandler) *mcpserver.M
 }
 
 // RunStdioServer loads config and token, creates the Sheets client, and starts
-// the MCP server on stdio. If no token exists, the OAuth flow is triggered
-// automatically.
+// the MCP server on stdio. It never starts the interactive OAuth flow: stdout
+// carries the MCP protocol, and the client may wait only briefly for a reply.
+// Without a usable token the server still starts, and each tool call returns a
+// tool error telling the user to run 'sheets-mcp auth'.
 func RunStdioServer() error {
 	log := logging.NewDefaultLogger()
 	ctx := logging.NewContext(context.Background(), log)
@@ -55,21 +57,12 @@ func RunStdioServer() error {
 
 	tok, err := auth.LoadToken()
 	if err != nil {
-		log.WithError(err).WithField("reason", "no stored token").Info(eventOAuthStart)
-		tok, err = auth.RunOAuthFlow(cfg)
-		if err != nil {
-			return fmt.Errorf("OAuth flow: %w", err)
-		}
-	}
-
-	oauthCfg := auth.OAuthConfig(cfg, "")
-	tok, err = auth.RefreshIfNeeded(oauthCfg, tok)
-	if err != nil {
-		log.WithError(err).WithField("reason", "token refresh failed").Info(eventOAuthStart)
-		tok, err = auth.RunOAuthFlow(cfg)
-		if err != nil {
-			return fmt.Errorf("OAuth flow: %w", err)
-		}
+		log.WithError(err).WithField("reason", "no stored token").Warn(eventAuthUnavailable)
+	} else if refreshed, refreshErr := auth.RefreshIfNeeded(auth.OAuthConfig(cfg, ""), tok); refreshErr != nil {
+		// Keep the stale token; tool calls retry the refresh and report the failure.
+		log.WithError(refreshErr).WithField("reason", "token refresh failed").Warn(eventAuthUnavailable)
+	} else {
+		tok = refreshed
 	}
 
 	client, err := sheets.NewClient(cfg, tok)

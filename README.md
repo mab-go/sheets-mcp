@@ -165,6 +165,10 @@ inactivity. If Claude reports an authentication error, run:
 sheets-mcp auth
 ```
 
+Then restart your MCP client (or reconnect the server) so it picks up the new
+token. `sheets-mcp serve` never opens the sign-in page itself; without a valid
+token it still starts, and its tools return this authentication error.
+
 This is a Google limitation for unverified apps — see `docs/SETUP.md` for
 details.
 

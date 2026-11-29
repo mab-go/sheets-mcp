@@ -190,6 +190,8 @@ Before every API call, check access token expiry. If expired, refresh silently. 
 
 Token refresh, revocation (`auth --revoke`), and the Sheets/Drive HTTP client use bounded timeouts so network calls cannot hang indefinitely.
 
+`serve` never starts the OAuth flow: stdout carries the MCP protocol, and the client will not wait for a browser sign-in. When no token is stored or the startup refresh fails, `serve` logs `auth.unavailable` to stderr and starts anyway. Each API call then fails with a `*sheets.TokenError` (the client wraps every token-source failure), which `mapAPIError` turns into a tool error telling the user to run `sheets-mcp auth` and restart the server. The running server reads `token.json` only at startup.
+
 ### Configuration (`~/.config/sheets-mcp/config.json`)
 
 ```json

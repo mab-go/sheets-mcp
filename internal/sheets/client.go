@@ -2,6 +2,7 @@ package sheets
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -34,8 +35,42 @@ type Client struct {
 	drive  *drive.Service
 }
 
+// TokenError reports that no valid access token could be obtained for an API
+// call: no token is stored, the token cannot be refreshed (e.g. the refresh
+// token expired or was revoked), or the refresh request failed.
+type TokenError struct {
+	Err error
+}
+
+func (e *TokenError) Error() string { return "get Google access token: " + e.Err.Error() }
+
+// Unwrap returns the underlying error, such as an *oauth2.RetrieveError.
+func (e *TokenError) Unwrap() error { return e.Err }
+
+// errNoToken is the TokenError cause when the client was created without a token.
+var errNoToken = errors.New("no stored token")
+
+// tokenErrorSource wraps every failure of src in a *TokenError, so callers can
+// tell an authentication problem apart from other request failures.
+type tokenErrorSource struct {
+	src oauth2.TokenSource
+}
+
+func (s tokenErrorSource) Token() (*oauth2.Token, error) {
+	if s.src == nil {
+		return nil, &TokenError{Err: errNoToken}
+	}
+	tok, err := s.src.Token()
+	if err != nil {
+		return nil, &TokenError{Err: err}
+	}
+	return tok, nil
+}
+
 // NewClient creates a Client with automatic token refresh. The oauth2 token
-// source handles refreshing transparently on each API call.
+// source handles refreshing transparently on each API call. tok may be nil or
+// unusable: the client is still created, and each API call then fails with a
+// *TokenError before any request is sent to Google.
 func NewClient(cfg *auth.Config, tok *oauth2.Token) (*Client, error) {
 	oauthCfg := &oauth2.Config{
 		ClientID:     cfg.ClientID,
@@ -45,7 +80,11 @@ func NewClient(cfg *auth.Config, tok *oauth2.Token) (*Client, error) {
 	}
 
 	ctx := context.Background()
-	httpClient := oauthCfg.Client(ctx, tok)
+	src := tokenErrorSource{}
+	if tok != nil {
+		src.src = oauthCfg.TokenSource(ctx, tok)
+	}
+	httpClient := oauth2.NewClient(ctx, src)
 	httpClient.Timeout = defaultHTTPClientTimeout
 
 	sheetsSvc, err := sheets.NewService(ctx, option.WithHTTPClient(httpClient))
