@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/mab-go/logging"
 	"github.com/mab-go/sheets-mcp/internal/auth"
-	"github.com/mab-go/sheets-mcp/internal/logging"
 	"github.com/mab-go/sheets-mcp/internal/server/handler"
 	"github.com/mab-go/sheets-mcp/internal/sheets"
 	"github.com/mab-go/sheets-mcp/internal/version"
@@ -55,7 +55,7 @@ func RunStdioServer() error {
 
 	tok, err := auth.LoadToken()
 	if err != nil {
-		log.Info("No stored token found — starting OAuth flow")
+		log.WithError(err).WithField("reason", "no stored token").Info(eventOAuthStart)
 		tok, err = auth.RunOAuthFlow(cfg)
 		if err != nil {
 			return fmt.Errorf("OAuth flow: %w", err)
@@ -65,7 +65,7 @@ func RunStdioServer() error {
 	oauthCfg := auth.OAuthConfig(cfg, "")
 	tok, err = auth.RefreshIfNeeded(oauthCfg, tok)
 	if err != nil {
-		log.Info("Token refresh failed — starting OAuth flow")
+		log.WithError(err).WithField("reason", "token refresh failed").Info(eventOAuthStart)
 		tok, err = auth.RunOAuthFlow(cfg)
 		if err != nil {
 			return fmt.Errorf("OAuth flow: %w", err)
@@ -79,21 +79,20 @@ func RunStdioServer() error {
 
 	h := handler.NewSheetsHandler(client, cfg)
 
-	shutdown := func() {
-		log.Info("Server shutdown complete")
-	}
-	defer shutdown()
+	defer log.Info(eventServerStopped)
 
 	srv := newSheetsServer(ctx, h)
 
+	log.WithField("transport", "stdio").Info(eventServerReady)
+
 	if err := mcpserver.ServeStdio(srv); err != nil {
 		if err != context.Canceled && err != io.EOF {
-			log.WithError(err).Error("Error running MCP server")
+			log.WithError(err).Error(eventServerError)
 			return fmt.Errorf("failed to start stdio MCP server: %w", err)
 		}
 	}
 
-	log.Info("Received shutdown signal; shutting down server...")
+	log.Info(eventServerStopping)
 
 	return nil
 }
