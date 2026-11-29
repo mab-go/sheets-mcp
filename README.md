@@ -14,8 +14,10 @@ Find sheets by name, read ranges, look up rows, append data, and update cells.
 
 Responses use [TOON](https://github.com/toon-format/toon-go) (Token-Oriented
 Object Notation). Field names appear once per response rather than on every row,
-cutting 40–60% of output tokens versus JSON for typical Sheets data. Tool
-definitions are compact by design: ~1,500 tokens on load.
+so a read takes 30–46% fewer tokens than the same rows as compact JSON objects
+(46–59% fewer than indented JSON). The seven tool definitions add about 1,500
+tokens to the context. See [Token usage](#token-usage) for how these numbers
+were measured.
 
 Sheets MCP is distributed as a single compiled binary, works over stdio
 transport, and uses OAuth authentication against your personal Google account.
@@ -157,6 +159,34 @@ sheets-mcp auth
 
 This is a Google limitation for unverified apps — see `docs/SETUP.md` for
 details.
+
+---
+
+## Token usage
+
+These counts use the Claude Opus 5.5 tokenizer (Anthropic's `count_tokens` API)
+on synthetic `sheets_get` responses. "Saved" is how much smaller the TOON
+response is than the same data as JSON with one keyed object per row.
+
+| Sheet    | Rows × cols | TOON  | Compact JSON | Saved | Indented JSON | Saved |
+|----------|-------------|-------|--------------|-------|---------------|-------|
+| Rentals  | 5 × 8       | 370   | 529          | 30%   | 684           | 46%   |
+| Rentals  | 50 × 8      | 2,708 | 4,532        | 40%   | 5,902         | 54%   |
+| Contacts | 100 × 6     | 5,010 | 7,594        | 34%   | 9,714         | 48%   |
+| Budget   | 200 × 5     | 5,727 | 10,512       | 46%   | 14,132        | 59%   |
+
+TOON's advantage comes from not repeating field names on every row. JSON that
+also avoids that (a header array plus one value array per row) comes within
+2–7% of TOON, but rows lose their column names. Older tokenizers show smaller
+savings: with Claude Sonnet 4.6, TOON saves 19–34% versus compact JSON.
+
+The seven tool definitions add roughly 1,460 tokens. `make tokens` reports about
+1,800 because it also counts the tool-use preamble the API adds whenever any
+tools are present.
+
+To reproduce, set `ANTHROPIC_API_KEY` and run `make tokens:compare` (responses)
+or `make tokens` (tool definitions; also needs `jq` and a configured
+sheets-mcp). Set `TOKEN_MODEL` to count with a different model.
 
 ---
 

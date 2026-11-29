@@ -53,6 +53,8 @@ internal/
     encode_test.go        — encoding tests
   version/
     version.go            — build metadata (Version, Commit, Date) via ldflags
+  tools/
+    tokencompare/main.go  — dev tool behind `make tokens:compare` (TOON vs JSON token counts)
 docs/
   DESIGN.md              — product/API design specification (authoritative)
   SETUP.md               — step-by-step GCP OAuth setup guide
