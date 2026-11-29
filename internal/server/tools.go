@@ -16,7 +16,7 @@ var toolSheetsInfo = mcp.NewTool(
 
 var toolSheetsGet = mcp.NewTool(
 	"sheets_get",
-	mcp.WithDescription("Read data from a Google Sheets range. Returns rows as keyed objects if header row is detected, otherwise as arrays. Omit range to read the entire sheet."),
+	mcp.WithDescription("Read data from a Google Sheets range. Returns rows keyed by header names when a header row is detected, otherwise by column letters. Omit range to read the entire sheet."),
 	mcp.WithString("spreadsheet_id", mcp.Description("Spreadsheet ID; uses default if omitted and configured")),
 	mcp.WithString("sheet", mcp.Required(), mcp.Description("Sheet/tab name")),
 	mcp.WithString("range", mcp.Description("A1 notation range; omit to read entire sheet")),
@@ -42,7 +42,7 @@ var toolSheetsAppend = mcp.NewTool(
 
 var toolSheetsLookup = mcp.NewTool(
 	"sheets_lookup",
-	mcp.WithDescription("Find rows where a column matches a value. Returns keyed rows when a header row applies (auto-detected or set via headers), otherwise arrays."),
+	mcp.WithDescription("Find rows where a column matches a value. Returns rows keyed by header names when a header row applies (auto-detected or set via headers), otherwise by column letters."),
 	mcp.WithString("spreadsheet_id", mcp.Description("Spreadsheet ID; uses default if omitted and configured")),
 	mcp.WithString("sheet", mcp.Required(), mcp.Description("Sheet/tab name")),
 	mcp.WithString("match_column", mcp.Required(), mcp.Description("Header name or column letter to match against")),
