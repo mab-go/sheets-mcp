@@ -23,6 +23,7 @@ internal/
   auth/
     oauth.go              — OAuth2 flow: browser launch, local callback server,
                             token exchange
+    oauth_test.go         — browserCommand tests (per-platform browser opener)
     token.go              — token storage, refresh, expiry checking
     config.go             — config.json loading (client_id, client_secret, etc.)
   server/
@@ -169,7 +170,7 @@ Every response includes `headers_detected: true|false`. The optional `headers` p
 
 1. Bind a local HTTP server to `localhost` on port 0 (OS-assigned)
 2. Build Google OAuth consent URL with the actual port in the redirect URI
-3. Open system browser via `xdg-open` (Linux)
+3. Open system browser via `xdg-open` (Linux) or `rundll32 url.dll,FileProtocolHandler` (Windows); the consent URL is also printed in case that fails
 4. User consents in browser
 5. Google redirects to `localhost:PORT/callback?code=...`
 6. Server catches the code, exchanges for access + refresh tokens
