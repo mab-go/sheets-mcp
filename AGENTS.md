@@ -62,6 +62,8 @@ internal/
 docs/
   DESIGN.md              — product/API design specification (authoritative)
   SETUP.md               — step-by-step GCP OAuth setup guide
+  banner/                — README banner, social preview and mark (SVG), and the Pinax
+                           program, a module of its own, that draws them; see its README
 .agents/
   skills/
     ask-questions/         — structured question-gathering with tiered unknowns
@@ -339,9 +341,13 @@ google.golang.org/api/googleapi      — Google API error type (shared with Shee
 
 Do not add dependencies beyond this set without good reason. For HTTP and JSON handling, use Go stdlib.
 
+The banner generator in `docs/banner` is a module of its own, outside the binary's `go.mod`. It depends on [`github.com/mab-go/pinax`](https://github.com/mab-go/pinax), which brings `golang.org/x/image`, and nothing else.
+
 ### Verification
 
 Treat any change as incomplete until **`make build test lint`** passes. The Makefile runs golangci-lint (including revive); do not rely on `go test` alone.
+
+**Banner:** a change to `docs/banner` is incomplete until **`make banner:check banner:lint`** passes. Change a drawing only through its program, never by editing the SVGs, then run `make banner`. Its output must be the same bytes on every CPU, so round every product or quotient that may reach a sum where it is computed (`float64(y*z)`) and measure lengths with `math.Sqrt`, never `math.Hypot`; CI checks the banner on amd64 built for `GOAMD64=v3` and on arm64.
 
 **Vulnerabilities:** **`make vuln`** runs [govulncheck](https://go.dev/doc/security/vuln/) over the dependencies and the Go standard library; the `govulncheck` workflow runs it on every push and pull request, and weekly. Run it before tagging a release. Dependabot covers modules only, so when govulncheck flags the standard library, raise the `go` directive in `go.mod` (which CI and releases build with) and the Dockerfile's builder image to the fixed patch release.
 
@@ -431,5 +437,6 @@ After any structural change, update the corresponding documentation:
 | New convention established | Conventions section in this file |
 | New dependency added | Dependencies list in this file |
 | Auth flow changed | Authentication section in this file |
+| Banner, social preview or mark changed | Change `docs/banner`'s program, never the SVGs, and run `make banner`; `docs/banner/README.md` |
 
 Only update docs when something has genuinely changed — no cosmetic edits.

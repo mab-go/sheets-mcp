@@ -48,3 +48,47 @@ jobs:
         with:
           name: cyclomatic-complexity
           path: cyclo.txt
+
+  # The banner generator is a module of its own, so the jobs above skip it.
+  banner:
+    name: banner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: docs/banner/go.mod
+          cache-dependency-path: docs/banner/go.sum
+      - run: make banner:check
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.11.3
+          working-directory: docs/banner
+          args: --config ../../.golangci.yml
+
+  # The banner must draw the same bytes on every CPU. Go may fuse x + y*z into one
+  # instruction where the CPU has one, which rounds differently, so check it where it
+  # would: amd64 built for GOAMD64=v3, and arm64.
+  banner-cpus:
+    name: banner (${{ matrix.name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: amd64 v3
+            runner: ubuntu-24.04
+            goamd64: v3
+          - name: arm64
+            runner: ubuntu-24.04-arm
+            goamd64: ""
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: docs/banner/go.mod
+          cache-dependency-path: docs/banner/go.sum
+      - name: Check the banner
+        env:
+          GOAMD64: ${{ matrix.goamd64 }}
+        run: make banner:check

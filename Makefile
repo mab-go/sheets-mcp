@@ -9,6 +9,7 @@ VERSION_PKG := $(MODULE)/internal/version
 GOLANGCI    := $(BIN)/golangci-lint
 GOIMPORTS   := $(BIN)/goimports
 GOCYCLO     := $(BIN)/gocyclo
+BANNER      := docs/banner
 # Pinned golangci-lint release for reproducible `make lint`; bump if unsupported on current Go (see go.mod).
 GOLANGCI_LINT_VERSION ?= v2.11.3
 # Pinned goimports (golang.org/x/tools); bump if `make fmt` fails or is incompatible with go.mod Go version.
@@ -42,6 +43,7 @@ OPEN ?= $(shell command -v xdg-open 2>/dev/null || echo "open")
         test test\:cover \
         lint lint\:fix fmt vet cyclo vuln \
         mod\:tidy mod\:verify \
+        banner banner\:check banner\:lint \
         clean clean\:cache clean\:all \
         versions \
         tokens tokens\:compare
@@ -154,6 +156,20 @@ mod\:tidy: ## Run go mod tidy
 
 mod\:verify: ## Run go mod verify
 	go mod verify
+
+#------------------------------------------------------------------------------
+# Banner
+#------------------------------------------------------------------------------
+
+banner: ## Draw the README banner, the social preview and the mark into docs/banner
+	GOWORK=off go -C $(BANNER) run . -out .
+
+banner\:check: ## Require the committed banner SVGs to match what the generator draws
+	GOWORK=off go -C $(BANNER) run . -out . -check
+
+banner\:lint: ## Lint the banner generator, a module of its own
+	@test -x $(GOLANGCI) || (echo "Run 'make setup' to install golangci-lint" && exit 1)
+	cd $(BANNER) && GOWORK=off GOTOOLCHAIN=$(TOOLCHAIN_FOR_TOOLS) $(abspath $(GOLANGCI)) run --config $(abspath .golangci.yml) ./...
 
 #------------------------------------------------------------------------------
 # Clean
