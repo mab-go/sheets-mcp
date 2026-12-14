@@ -143,7 +143,7 @@ cyclo: ## Run gocyclo; run 'make setup' first
 	$(GOCYCLO) -over 10 .
 
 vuln: ## Scan dependencies and the Go standard library for known vulnerabilities (govulncheck)
-	go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
+	GOTOOLCHAIN=$(TOOLCHAIN_FOR_TOOLS) go run golang.org/x/vuln/cmd/govulncheck@$(GOVULNCHECK_VERSION) ./...
 
 #------------------------------------------------------------------------------
 # Module
