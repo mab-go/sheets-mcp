@@ -21,6 +21,7 @@ GOVULNCHECK_VERSION ?= v1.10.0
 TOKEN_MODEL ?= claude-opus-5-5
 
 # golangci-lint must be built with Go >= go.mod; auto follows deps' older go version, so pin to module Go.
+# It must also run on that Go: a newer local Go's standard library makes it panic ("file requires newer Go version").
 GO_MOD_VERSION := $(shell grep -E '^go ' go.mod | head -1 | awk '{print $$2}')
 TOOLCHAIN_FOR_TOOLS ?= go$(GO_MOD_VERSION)
 
@@ -124,11 +125,11 @@ test\:cover: ## Coverage report; opens HTML unless CI is set (override OPEN=...)
 
 lint: ## Run golangci-lint
 	@test -x $(GOLANGCI) || (echo "Run 'make setup' to install golangci-lint" && exit 1)
-	$(GOLANGCI) run ./...
+	GOTOOLCHAIN=$(TOOLCHAIN_FOR_TOOLS) $(GOLANGCI) run ./...
 
 lint\:fix: ## Run golangci-lint with --fix
 	@test -x $(GOLANGCI) || (echo "Run 'make setup' to install golangci-lint" && exit 1)
-	$(GOLANGCI) run --fix ./...
+	GOTOOLCHAIN=$(TOOLCHAIN_FOR_TOOLS) $(GOLANGCI) run --fix ./...
 
 fmt: ## Format with goimports (gofmt + import fixes; -l lists changed files, -w writes)
 	@test -x $(GOIMPORTS) || (echo "Run 'make setup' to install goimports into ./bin" && exit 1)
