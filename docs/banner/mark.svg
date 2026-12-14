@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 120 120">
+<title>sheets-mcp</title>
+<rect width="120" height="120" rx="16" fill="#f4ecd9"/>
+<polygon points="10.0,22.0 110.0,22.0 110.0,98.0 10.0,98.0" fill="#5b4b7a" stroke="#23282a" stroke-width="2.6" stroke-linejoin="round"/>
+<polygon points="16.0,27.0 59.0,27.0 59.0,93.0 16.0,93.0" fill="#fbf7ec" stroke="#23282a" stroke-width="1.1" stroke-linejoin="round"/>
+<polygon points="61.0,27.0 104.0,27.0 104.0,93.0 61.0,93.0" fill="#fbf7ec" stroke="#23282a" stroke-width="1.1" stroke-linejoin="round"/>
+<polygon points="20.0,34.0 57.0,34.0 57.0,44.0 20.0,44.0" fill="#5b4b7a"/>
+<polygon points="63.0,34.0 100.0,34.0 100.0,44.0 63.0,44.0" fill="#5b4b7a"/>
+<polyline points="20.0,56.0 57.0,56.0" fill="none" stroke="#5b4b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="63.0,56.0 100.0,56.0" fill="none" stroke="#5b4b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="20.0,68.0 57.0,68.0" fill="none" stroke="#5b4b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="63.0,68.0 100.0,68.0" fill="none" stroke="#5b4b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="20.0,80.0 57.0,80.0" fill="none" stroke="#5b4b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="63.0,80.0 100.0,80.0" fill="none" stroke="#5b4b7a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<polygon points="22.0,48.0 44.0,48.0 44.0,52.0 22.0,52.0" fill="#23282a"/>
+<polygon points="22.0,60.0 38.0,60.0 38.0,64.0 22.0,64.0" fill="#23282a"/>
+<polygon points="22.0,72.0 47.0,72.0 47.0,76.0 22.0,76.0" fill="#23282a"/>
+<polygon points="66.0,48.0 84.0,48.0 84.0,52.0 66.0,52.0" fill="#23282a"/>
+<polygon points="66.0,60.0 90.0,60.0 90.0,64.0 66.0,64.0" fill="#23282a"/>
+<polygon points="66.0,72.0 80.0,72.0 80.0,76.0 66.0,76.0" fill="#23282a"/>
+<polyline points="60.0,27.0 60.0,93.0" fill="none" stroke="#23282a" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

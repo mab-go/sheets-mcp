@@ -1,3 +1,9 @@
+![sheets-mcp: Asked in words. Answered in rows. A ledger lying open, seen from above,
+its two pages ruled as one sheet, the column heads written once over rows of entries.
+Four requests, asked in words, are keyed to where the spread answers them: the heads,
+ticks by the rows a lookup found, a value rubbed out with its rules left standing, and
+a pen at the next row.](docs/banner/banner.svg)
+
 # sheets-mcp
 
 <p align="center">
