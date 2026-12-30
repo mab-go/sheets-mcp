@@ -26,7 +26,8 @@ TOKEN_MODEL ?= claude-opus-5-5
 GO_MOD_VERSION := $(shell grep -E '^go ' go.mod | head -1 | awk '{print $$2}')
 TOOLCHAIN_FOR_TOOLS ?= go$(GO_MOD_VERSION)
 
-VERSION := $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
+# A tag name can hold characters the shell acts on, and recipes pass it to one: take a plain name or none.
+VERSION := $(shell git describe --tags --always --dirty 2>/dev/null | LC_ALL=C grep -Ex '[A-Za-z0-9][A-Za-z0-9._+-]*' || echo "dev")
 COMMIT  := $(shell git rev-parse HEAD 2>/dev/null || echo "unknown")
 DATE    := $(shell date -u +%Y-%m-%d)
 
@@ -97,17 +98,17 @@ setup: ## Install required Go tools into ./bin (project-local)
 
 build: ## Build binary to ./bin/sheets-mcp with version ldflags
 	@mkdir -p $(BIN)
-	go build -o $(BINARY) -ldflags "$(LDFLAGS)" ./cmd/sheets-mcp
+	go build -o $(BINARY) -ldflags '$(LDFLAGS)' ./cmd/sheets-mcp
 
 install: ## Run go install with same ldflags (installs to GOPATH/bin or GOBIN)
-	go install -ldflags "$(LDFLAGS)" ./cmd/sheets-mcp
+	go install -ldflags '$(LDFLAGS)' ./cmd/sheets-mcp
 
 #------------------------------------------------------------------------------
 # Run
 #------------------------------------------------------------------------------
 
 run: ## Run via go run (optional: ARGS="--flags")
-	go run -ldflags "$(LDFLAGS)" ./cmd/sheets-mcp $(ARGS)
+	go run -ldflags '$(LDFLAGS)' ./cmd/sheets-mcp $(ARGS)
 
 #------------------------------------------------------------------------------
 # Test
